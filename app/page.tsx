@@ -11,7 +11,7 @@ export default function Home() {
     <main className="min-h-screen bg-background">
       {/* Top bar */}
       <header className="border-b px-6 py-3">
-        <span className="font-semibold text-sm tracking-tight">AI tools</span>
+        <span className="font-semibold text-sm tracking-tight">BatAI Tools</span>
       </header>
 
       {/* Content */}
