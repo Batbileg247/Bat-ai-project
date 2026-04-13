@@ -1,6 +1,7 @@
 "use client";
+
 import { useState } from "react";
-import { Loader2, Download } from "lucide-react";
+import { Loader2, Download, ImageIcon } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 
@@ -15,62 +16,64 @@ export function ImageCreator() {
     setLoading(true);
     setError("");
     setImage(null);
+
     try {
       const res = await fetch("/api/generate-image", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ prompt }),
       });
-      if (!res.ok) throw new Error(await res.text());
+
       const data = await res.json();
+      if (!res.ok) throw new Error(data.error || "Failed to generate");
+
       setImage(data.image);
-    } catch (e) {
-      setError("❌ " + (e instanceof Error ? e.message : String(e)));
+    } catch (e: any) {
+      setError(e.message);
     } finally {
       setLoading(false);
     }
   };
 
   return (
-    <div className="space-y-4">
+    <div className="max-w-xl mx-auto p-6 space-y-4 border rounded-xl shadow-md bg-white">
       <Textarea
-        placeholder="Describe the image you want to create…"
+        placeholder="Describe your image..."
         value={prompt}
         onChange={(e) => setPrompt(e.target.value)}
-        rows={3}
-        className="resize-none"
-        onKeyDown={(e) => {
-          if (e.key === "Enter" && (e.metaKey || e.ctrlKey)) run();
-        }}
+        className="min-h-[100px]"
       />
-
       <Button
         onClick={run}
         disabled={loading || !prompt.trim()}
         className="w-full"
       >
         {loading ? (
-          <>
-            <Loader2 className="h-4 w-4 mr-2 animate-spin" />
-            Generating…
-          </>
+          <Loader2 className="mr-2 animate-spin" />
         ) : (
-          "Generate image"
+          <ImageIcon className="mr-2" />
         )}
+        {loading ? "Generating Art..." : "Generate Image"}
       </Button>
 
-      {error && <p className="text-sm text-destructive">{error}</p>}
+      {error && (
+        <div className="p-3 bg-red-50 text-red-600 rounded-md border border-red-200 text-xs">
+          {error}
+        </div>
+      )}
 
       {image && (
-        <div className="space-y-2">
-          <div className="rounded-xl overflow-hidden border">
-            <img src={image} alt="Generated" className="w-full" />
-          </div>
-          <a href={image} download="generated.png">
-            <Button variant="outline" className="w-full gap-2">
-              <Download className="h-4 w-4" /> Download
-            </Button>
-          </a>
+        <div className="pt-4 space-y-3 animate-in fade-in zoom-in duration-300">
+          <img
+            src={image}
+            alt="AI Result"
+            className="rounded-lg w-full border"
+          />
+          <Button variant="outline" className="w-full" asChild>
+            <a href={image} download="ai-image.png">
+              <Download className="mr-2 h-4 w-4" /> Save Image
+            </a>
+          </Button>
         </div>
       )}
     </div>
